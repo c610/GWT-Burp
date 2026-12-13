@@ -18,6 +18,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
+/**
+ * Standalone top-level window for one attack.
+ *
+ * Deliberately a JFrame rather than a JDialog: a JDialog owned by Burp's
+ * suite frame loses window-manager chrome on several platforms (no
+ * minimize button, forced "always on top of owner" behaviour), which is
+ * worse for a window the user keeps open and switches away from during
+ * long-running attacks. Instead, the window is positioned relative to
+ * Burp's own frame at construction time so it opens on the correct
+ * monitor on multi-monitor setups — the actual problem a JDialog would
+ * have solved — without giving up independent minimize/stacking behaviour.
+ */
 public class GwtRpcAttackWindow extends JFrame {
 
     private final MontoyaApi api;
@@ -66,7 +78,13 @@ public class GwtRpcAttackWindow extends JFrame {
 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1300, 780);
-        setLocationByPlatform(true);
+
+        // Position relative to Burp's own frame (and therefore on the same
+        // monitor as Burp on multi-monitor setups) rather than leaving
+        // placement to the platform default, which is the actual problem
+        // the JDialog alternative was meant to fix.
+        Window suiteFrame = api.userInterface().swingUtils().suiteFrame();
+        setLocationRelativeTo(suiteFrame);
 
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
@@ -437,7 +455,8 @@ public class GwtRpcAttackWindow extends JFrame {
         });
     }
 
-    private void stopAttack() {
+    /** Public so the extension-wide unload handler can stop this attack's executor. */
+    public void stopAttack() {
         running = false;
         if (executor != null) executor.shutdownNow();
         startBtn.setEnabled(true);

@@ -149,4 +149,13 @@ public class GwtRpcIntruderTab {
     }
 
     public JComponent getUiComponent() { return mainPanel; }
+
+    /**
+     * Snapshot of all attack windows ever opened by this tab, including
+     * closed ones still referenced. Used by the extension-wide unload
+     * handler to stop every running attack's executor on unload.
+     */
+    public List<GwtRpcAttackWindow> getAllWindows() {
+        return new ArrayList<>(windows);
+    }
 }

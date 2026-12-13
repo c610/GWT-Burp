@@ -21,8 +21,20 @@ import java.io.FileWriter;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class GwtRpcAnalyzerTab implements ProxyResponseHandler, ProxyRequestHandler {
+
+    // Precompiled once at class load. processGwtRequest() runs on every
+    // proxy request that passes the GWT content-type check, and the param
+    // type pattern runs again inside a per-token loop — String.matches()
+    // would otherwise compile a fresh Pattern on every single call.
+    private static final Pattern FQN_PATTERN = Pattern.compile(
+        "(?:[a-z][a-z0-9_]*\\.)+[A-Z][A-Za-z0-9_$]*");
+    private static final Pattern METHOD_NAME_PATTERN = Pattern.compile(
+        "[a-zA-Z][A-Za-z0-9_]+");
+    private static final Pattern ARRAY_FQN_PATTERN = Pattern.compile(
+        "\\[L(?:[a-z][a-z0-9_]*\\.)+[A-Z][A-Za-z0-9_$]*;");
 
     private final MontoyaApi api;
     private final JPanel     mainPanel;
@@ -285,15 +297,15 @@ public class GwtRpcAnalyzerTab implements ProxyResponseHandler, ProxyRequestHand
         String serviceFqn = tokens.get(5);
         String methodName = tokens.get(6);
 
-        if (!serviceFqn.matches("(?:[a-z][a-z0-9_]*\\.)+[A-Z][A-Za-z0-9_$]*")) return;
-        if (!methodName.matches("[a-zA-Z][A-Za-z0-9_]+") || methodName.contains(".")) return;
+        if (!FQN_PATTERN.matcher(serviceFqn).matches()) return;
+        if (!METHOD_NAME_PATTERN.matcher(methodName).matches() || methodName.contains(".")) return;
 
         List<String> paramTypes = new ArrayList<>();
         for (int i = 7; i < 3 + tableSize; i++) {
             String t     = tokens.get(i);
             String clean = t.contains("/") ? t.substring(0, t.indexOf('/')) : t;
-            if (clean.matches("(?:[a-z][a-z0-9_]*\\.)+[A-Z][A-Za-z0-9_$]*")
-                    || clean.matches("\\[L(?:[a-z][a-z0-9_]*\\.)+[A-Z][A-Za-z0-9_$]*;")) {
+            if (FQN_PATTERN.matcher(clean).matches()
+                    || ARRAY_FQN_PATTERN.matcher(clean).matches()) {
                 paramTypes.add(t);
             }
         }
@@ -358,10 +370,18 @@ public class GwtRpcAnalyzerTab implements ProxyResponseHandler, ProxyRequestHand
                 String host    = intercepted.initiatingRequest().httpService().host();
                 String fullUrl = host + path;
                 new Thread(() -> {
-                    GwtRpcCacheParser.ParseResult result =
-                        GwtRpcCacheParser.parse(fullUrl, js);
-                    SwingUtilities.invokeLater(() ->
-                        addCapturedFile(fullUrl, js.length(), result));
+                    try {
+                        GwtRpcCacheParser.ParseResult result =
+                            GwtRpcCacheParser.parse(fullUrl, js);
+                        SwingUtilities.invokeLater(() ->
+                            addCapturedFile(fullUrl, js.length(), result));
+                    } catch (Exception ex) {
+                        // Without this, a RuntimeException in the parser silently
+                        // kills the thread: no table row, no error, no trace of
+                        // the file ever having been captured.
+                        api.logging().logToError(
+                            "[Analyzer] Failed to parse " + fullUrl + ": " + ex);
+                    }
                 }, "gwt-analyzer-parse").start();
             }
         }

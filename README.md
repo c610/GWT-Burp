@@ -71,8 +71,8 @@ GWT-RPC uses a proprietary pipe-delimited wire format that is difficult to work 
 ## Build
 
 ```bash
-git clone https://github.com/c610/GWT-Burp.git
-cd GWT-Burp
+git clone https://github.com/YOUR_USERNAME/gwt-burp.git
+cd gwt-burp
 mvn clean package
 ```
 
@@ -161,12 +161,10 @@ MIT License — see [LICENSE](LICENSE) file.
 
 ## Author
 
-Cody Sixteen — Security Researcher & Penetration Tester  
+Jakub — Security Researcher & Penetration Tester  
+HackerOne: [simpletester](https://hackerone.com/simpletester)  
 Blog: [code610.blogspot.com](https://code610.blogspot.com)
 
 ---
 
 *Built for real-world GWT-RPC penetration testing. Use responsibly and only against systems you are authorized to test.*
-=======
-# GWT-Burp
-Burp extension for pentesting GWT-RPC 

@@ -6,7 +6,7 @@
 
     <groupId>com.gwtrpc</groupId>
     <artifactId>gwt-burp</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
     <name>GWT-RPC Burp Extension</name>
 
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>net.portswigger.burp.extensions</groupId>
             <artifactId>montoya-api</artifactId>
-            <version>2023.12.1</version>
+            <version>2026.7</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
@@ -54,3 +54,4 @@
         </plugins>
     </build>
 </project>
+
