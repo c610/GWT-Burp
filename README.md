@@ -161,8 +161,7 @@ MIT License — see [LICENSE](LICENSE) file.
 
 ## Author
 
-Jakub — Security Researcher & Penetration Tester  
-HackerOne: [simpletester](https://hackerone.com/simpletester)  
+Cody Sixteen — Security Researcher & Penetration Tester
 Blog: [code610.blogspot.com](https://code610.blogspot.com)
 
 ---
